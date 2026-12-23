@@ -1,0 +1,237 @@
+{
+ "note": "Dates and places were set for this sample.",
+ "files": [
+  {
+   "file": "home-coffee-pourover-01.jpg",
+   "title": "Pour-over coffee",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1442512595331-e89e73853f31.jpg",
+   "modified": 1771175550000
+  },
+  {
+   "file": "home-flowers-vase-01.jpg",
+   "title": "Flowers in a vase",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1452827073306-6e6e661baf57.jpg",
+   "modified": 1771882802000
+  },
+  {
+   "file": "home-cat-basket-01.jpg",
+   "title": "Cat in a basket",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1477349585464-d181ff510abb.jpg",
+   "modified": 1772496344000
+  },
+  {
+   "file": "home-seattle-skyline-01.jpg",
+   "title": "Seattle waterfront at sunset",
+   "author": "Hugues Hoppe",
+   "license": "CC0 1.0",
+   "url": "https://github.com/hhoppe/data/blob/main/seattle.jpg",
+   "modified": 1773105490000
+  },
+  {
+   "file": "home-pancakes-01.jpg",
+   "title": "Pancakes for breakfast",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1476877249698-58c37406aa43.jpg",
+   "modified": 1774290605000
+  },
+  {
+   "file": "travel-airplane-01.jpg",
+   "title": "Plane overhead",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1477268918030-dbcb1eef0d3e.jpg",
+   "modified": 1777128000000
+  },
+  {
+   "file": "nyc-flatiron-01.jpg",
+   "title": "Flatiron Building, New York",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1466837838619-c8f5b8f0c166.jpg",
+   "modified": 1777151421000
+  },
+  {
+   "file": "food-burger-fries-01.jpg",
+   "title": "Burger and fries",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1477617722074-45613a51bf6d.jpg",
+   "modified": 1777159920000
+  },
+  {
+   "file": "nyc-central-park-aerial-01.jpg",
+   "title": "Central Park from above",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1445346366695-5bf62de05412.jpg",
+   "modified": 1777216540000
+  },
+  {
+   "file": "nyc-empire-state-01.jpg",
+   "title": "Empire State Building",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1448317971280-6c74e016e49c.jpg",
+   "modified": 1777232412000
+  },
+  {
+   "file": "nyc-skyline-sunset-01.jpg",
+   "title": "Manhattan skyline at sunset",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1442551382982-e59a4efb3c86.jpg",
+   "modified": 1777244733000
+  },
+  {
+   "file": "nyc-brooklyn-bridge-01.jpg",
+   "title": "Brooklyn Bridge",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1430353602645-76d3731b8eeb.jpg",
+   "modified": 1777293009000
+  },
+  {
+   "file": "nyc-brooklyn-bridge-02.jpg",
+   "title": "Brooklyn Bridge walkway",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1467521335787-2f0fc0f0e9a0.jpg",
+   "modified": 1777294551000
+  },
+  {
+   "file": "nyc-dumbo-manhattan-bridge-01.jpg",
+   "title": "Manhattan Bridge from DUMBO",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1440613905118-99b921706b5c.jpg",
+   "modified": 1777299027000
+  },
+  {
+   "file": "home-hike-lake-lillian-01.jpg",
+   "title": "Lake Lillian trail, Washington",
+   "author": "Hugues Hoppe",
+   "license": "CC0 1.0",
+   "url": "https://github.com/hhoppe/data/blob/main/lillian.jpg",
+   "modified": 1779651000000
+  },
+  {
+   "file": "home-dog-car-01.jpg",
+   "title": "Dog in the car",
+   "author": "unknown",
+   "license": "Public domain",
+   "url": "https://github.com/immich-app/test-assets/blob/main/formats/jpg/8bit-HDR-P3-gainmap-iso.jpg",
+   "modified": 1780261215000
+  },
+  {
+   "file": "sf-golden-gate-tower-fog-01.jpg",
+   "title": "Golden Gate tower in fog",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1470236108104-dc405c748d0f.jpg",
+   "modified": 1781968800000
+  },
+  {
+   "file": "sf-golden-gate-aerial-01.jpg",
+   "title": "Golden Gate Bridge from above",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1467348733814-f93fc480bec6.jpg",
+   "modified": 1782061200000
+  },
+  {
+   "file": "california-coast-01.jpg",
+   "title": "California coast",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1460500063983-994d4c27756c.jpg",
+   "modified": 1782174600000
+  },
+  {
+   "file": "iceland-reynisfjara-01.jpg",
+   "title": "Reynisfjara beach",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1449960238630-7e720e630019.jpg",
+   "modified": 1784500800000
+  },
+  {
+   "file": "iceland-kirkjufell-01.jpg",
+   "title": "Kirkjufell",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1477225304162-88c631efd49e.jpg",
+   "modified": 1784763000000
+  },
+  {
+   "file": "uk-skye-quiraing-01.jpg",
+   "title": "The Quiraing, Isle of Skye",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1451337516015-6b6e9a44a8a3.jpg",
+   "modified": 1785526200000
+  },
+  {
+   "file": "swiss-matterhorn-sunset-01.jpg",
+   "title": "Matterhorn at sunset",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1470104240373-bc1812eddc9f.jpg",
+   "modified": 1786216500000
+  },
+  {
+   "file": "italy-burano-01.jpg",
+   "title": "Burano, Venice",
+   "author": "Hugues Hoppe",
+   "license": "CC0 1.0",
+   "url": "https://github.com/hhoppe/data/blob/main/burano.jpg",
+   "modified": 1786285200000
+  },
+  {
+   "file": "paris-eiffel-night-01.jpg",
+   "title": "Eiffel Tower at night",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1477764860103-e89ce64205a9.jpg",
+   "modified": 1786481700000
+  },
+  {
+   "file": "street-food-crepes-01.jpg",
+   "title": "Cr\u00eape stand",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1477258120946-dfab690eba80.jpg",
+   "modified": 1786483800000
+  },
+  {
+   "file": "home-cactus-window-01.jpg",
+   "title": "Cactus on the windowsill",
+   "author": "Unsplash contributor",
+   "license": "CC0 1.0",
+   "url": "https://github.com/cslr/cc0pictures/blob/master/unplash.com/jpg/photo-1478250496854-68a85d5e1ce7.jpg",
+   "modified": 1788710400000
+  },
+  {
+   "file": "home-book-flowers-01.jpg",
+   "title": "Book and flowers",
+   "author": "unknown",
+   "license": "Public domain",
+   "url": "https://github.com/immich-app/test-assets/blob/main/albums/text/book-beside-flowers.jpg",
+   "modified": 1789424400000
+  },
+  {
+   "file": "home-cat-01.jpg",
+   "title": "Cat at home",
+   "author": "Hugues Hoppe",
+   "license": "CC0 1.0",
+   "url": "https://github.com/hhoppe/data/blob/main/crimson.jpg",
+   "modified": 1790619080000
+  }
+ ]
+}
