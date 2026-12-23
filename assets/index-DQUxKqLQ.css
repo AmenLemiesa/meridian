@@ -505,3 +505,6 @@ body:has(.film.on) .stage { bottom: calc(160px + var(--safe-b)); }
 .overview .stats .countries { display: none; }
 @media (max-width: 760px) and (max-height: 500px) and (aspect-ratio > 4/5) { .overview::before { background: linear-gradient(90deg, rgba(7, 9, 13, 0.88), rgba(7, 9, 13, 0.6) 52vw, transparent calc(58vw + 24px)); } }
 @media (max-height: 500px) and (aspect-ratio > 4/5) and (aspect-ratio < 13/10) { .welcome::before { content: ''; position: fixed; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(7, 9, 13, 0.9), rgba(7, 9, 13, 0.72) 50%, transparent 72%); } .welcome .copy { position: relative; } }
+
+.credits-link { align-self: flex-start; justify-self: start; background: none; border: 0; padding: 6px 0; color: var(--ink-3); font: inherit; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.credits-link:hover { color: var(--ink); }

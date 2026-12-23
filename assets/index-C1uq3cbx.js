@@ -27776,8 +27776,14 @@ void main() {
   vec3 dayC = day;
   float lum = dot(dayC, vec3(0.2126, 0.7152, 0.0722));
   dayC = mix(vec3(lum), dayC, 0.74);                 // a touch less saturated than the raw map
-  dayC *= mix(vec3(0.62, 0.76, 0.86), vec3(1.0), smoothstep(0.04, 0.13, lum)); // deep navy-teal oceans
-  vec3 col = dayC * (0.16 + 0.96 * pow(lit, 0.45)) * (1.0 + relief * mix(1.6, 0.5, closeUp));
+  // NASA's map draws deep water nearly black and summer forest very dark. Judge water per pixel, so coastlines
+  // stay sharp, then lift the sea to navy and open up the land's shadows without washing out deserts and snow.
+  float water = smoothstep(0.0, 0.55, (day.b - max(day.r, day.g)) / (day.b + 0.002)) * (1.0 - smoothstep(0.3, 0.5, lum));
+  water = max(water, 1.0 - smoothstep(0.0004, 0.002, day.r)); // big lakes are near black with no red at all
+  vec3 sea = max(dayC * vec3(0.62, 0.76, 0.86), vec3(0.0015, 0.014, 0.075) + dayC * 0.5);
+  vec3 land = dayC * max(1.0, 2.7 / (1.0 + 1.7 * lum / 0.22));
+  dayC = mix(land, sea, water);
+  vec3 col = dayC * (0.16 + 0.96 * pow(lit, 0.45)) * (1.0 + relief * 1.6 * (1.0 - closeUp));
 
   // Ocean glint (roughness is low on water).
   float ocean = 1.0 - smoothstep(0.25, 0.55, m.g);
@@ -27790,7 +27796,7 @@ void main() {
   float cloud = texture2D(maskMap, vUv + vec2(cloudShift, 0.0)).b;
   cloud = smoothstep(0.18, 0.9, cloud);
   cloud *= 1.0 - smoothstep(0.78, 0.95, abs(vUv.y - 0.5) * 2.0) * 0.6; // the polar caps are already white
-  cloud *= mix(1.0, 0.45, closeUp);
+  cloud *= 1.0 - closeUp; // the cloud and relief maps are too coarse for close-ups
   col = mix(col, vec3(0.95, 0.96, 1.0) * (0.12 + 1.0 * pow(lit, 0.8)), cloud * 0.55 * dayAmt);
 
   // City lights on the night side, warmed and softened by cloud cover.
@@ -27931,16 +27937,19 @@ void main() {
   #include <colorspace_fragment>
 }`
 );
-const MAX_TILES = 16;
+const STALE_MS = 4e3;
+const RETRY_MS = 5e3;
+const MAX_TRIES = 5;
 const FADE_MS = 450;
 class TileLayer {
-  constructor(scene, shared, renderer, base, m, onChange) {
+  constructor(scene, shared, renderer, base, m, onChange, maxTiles = 16) {
     this.scene = scene;
     this.shared = shared;
     this.renderer = renderer;
     this.base = base;
     this.m = m;
     this.onChange = onChange;
+    this.maxTiles = maxTiles;
     this.group.renderOrder = 1;
     scene.add(this.group);
   }
@@ -27950,14 +27959,14 @@ class TileLayer {
   base;
   m;
   onChange;
+  maxTiles;
   tiles = /* @__PURE__ */ new Map();
-  queue = [];
   inflight = 0;
   group = new Group();
   blank = new Texture();
   /** True while a tile is fading in, so the globe keeps drawing frames. */
   fading(now) {
-    for (const t of this.tiles.values()) if (t.state === "ready" && now - t.fadeStart < FADE_MS) return true;
+    for (const t of this.tiles.values()) if (t.state === "ready" && (now - t.fadeStart < FADE_MS || t.mat.uniforms.tileInfo.value.z < 1)) return true;
     return false;
   }
   /** Called every drawn frame with the lat/lng hits of a coarse grid of screen points and the camera distance. */
@@ -27968,8 +27977,9 @@ class TileLayer {
         const k = this.keyFor(h2.lat, h2.lng);
         want.set(k, Math.max(want.get(k) ?? 0, h2.w));
       }
-      [...want.entries()].sort((a, b) => b[1] - a[1]).slice(0, MAX_TILES - 4).forEach(([k]) => this.request(k, now));
+      [...want.entries()].sort((a, b) => b[1] - a[1]).slice(0, Math.floor(this.maxTiles * 0.75)).forEach(([k]) => this.request(k, now));
     }
+    for (const t of [...this.tiles.values()]) if (t.state === "queued" && now - t.used > STALE_MS) this.drop(t);
     for (const t of this.tiles.values()) {
       if (t.state !== "ready" || !t.mat) continue;
       const a = Math.min(1, (now - t.fadeStart) / FADE_MS);
@@ -27994,18 +28004,21 @@ class TileLayer {
     const t = this.tiles.get(key);
     if (t) {
       t.used = now;
+      if (t.state === "failed" && t.tries < MAX_TRIES && now - t.failedAt >= RETRY_MS) {
+        t.state = "queued";
+        this.pump();
+      }
       return;
     }
     const [j, i] = key.split("-").map(Number);
-    this.tiles.set(key, { key, i, j, state: "loading", fadeStart: 0, used: now });
-    this.queue.push(key);
+    this.tiles.set(key, { key, i, j, state: "queued", fadeStart: 0, used: now, tries: 0, failedAt: 0 });
     this.evict();
     this.pump();
   }
   evict() {
-    if (this.tiles.size <= MAX_TILES) return;
-    const old = [...this.tiles.values()].filter((t) => t.state !== "loading").sort((a, b) => a.used - b.used);
-    while (this.tiles.size > MAX_TILES && old.length) this.drop(old.shift());
+    if (this.tiles.size <= this.maxTiles) return;
+    const old = [...this.tiles.values()].filter((t) => t.state === "ready" || t.state === "failed").sort((a, b) => a.used - b.used);
+    while (this.tiles.size > this.maxTiles && old.length) this.drop(old.shift());
   }
   drop(t) {
     this.tiles.delete(t.key);
@@ -28016,13 +28029,15 @@ class TileLayer {
     t.night?.dispose();
   }
   pump() {
-    while (this.inflight < 2 && this.queue.length) {
-      const key = this.queue.shift();
-      const t = this.tiles.get(key);
-      if (!t) continue;
+    while (this.inflight < 2) {
+      let t;
+      for (const q of this.tiles.values()) if (q.state === "queued" && (!t || q.used > t.used)) t = q;
+      if (!t) return;
+      t.state = "loading";
       this.inflight++;
       this.load(t).finally(() => {
         this.inflight--;
+        this.evict();
         this.pump();
       });
     }
@@ -28049,10 +28064,17 @@ class TileLayer {
       this.onChange();
     } catch {
       t.state = "failed";
+      t.tries++;
+      t.failedAt = performance.now();
+      if (t.tries < MAX_TRIES) setTimeout(() => {
+        if (this.tiles.get(t.key) === t) this.onChange();
+      }, RETRY_MS + 50);
     }
   }
   async texture(u) {
-    const blob = await (await fetch(u)).blob();
+    const res = await fetch(u);
+    if (!res.ok) throw new Error(`${res.status} ${u}`);
+    const blob = await res.blob();
     const bmp = await createImageBitmap(blob, { imageOrientation: "flipY" });
     const tex = new Texture(bmp);
     tex.flipY = false;
@@ -29699,7 +29721,7 @@ class Globe {
     if (this.lowPower || this.maxTexture < 2048) return;
     try {
       const m = await (await fetch(`${base}/tiles.json`)).json();
-      this.tiles = new TileLayer(this.scene, this.earthMat.uniforms, this.renderer, base + "/", m, () => this.touch());
+      this.tiles = new TileLayer(this.scene, this.earthMat.uniforms, this.renderer, base + "/", m, () => this.touch(), Math.min(screen.width, screen.height) > 500 ? 16 : 9);
       this.touch();
     } catch {
     }
@@ -29897,7 +29919,8 @@ class Globe {
     this.cloudShift += dt * 12e-7;
     this.earthMat.uniforms.cloudShift.value = this.cloudShift;
     this.earthMat.uniforms.glint.value = Math.max(0, Math.min(1, (2.2 - this.view.dist) / 0.8));
-    this.earthMat.uniforms.closeUp.value = Math.max(0, Math.min(1, (2.1 - this.view.dist) / 0.6));
+    this.earthMat.uniforms.closeUp.value = Math.max(0, Math.min(1, (2.1 - this.view.dist) / 0.4));
+    this.camera.updateMatrixWorld();
     if (this.tiles) this.tiles.update(this.tileHits(), this.view.dist, now);
     this.pinMat.uniforms.time.value = now / 1e3;
     if (this.borders) {
@@ -42681,6 +42704,7 @@ class App {
     const today = Math.floor(Date.now() / 864e5) * 864e5;
     g.setSun(today + ((12 - (tzLng - 25 + 55) / 15) % 24 + 24) % 24 * 36e5);
     const texturesReady = new Promise((res) => g.loadTextures(BASE + "earth", res).catch(() => res()));
+    void g.loadTiles(BASE + "earth/tiles");
     g.loadBorders(BASE + "data/borders.b64.txt");
     loadPlaces(BASE + "data/places.b64.txt").catch((e) => console.warn("places", e));
     __vitePreload(() => import("./tz-BEK_SCa-.js").then((n2) => n2.t), true ? [] : void 0, import.meta.url).then((m) => {
@@ -42749,6 +42773,7 @@ class App {
         ),
         h("button", { class: "btn quiet sample rise", style: { "--i": 4 }, onclick: () => this.playSample() }, h("span", { html: icons.play }), "Or play the sample trip"),
         h("p", { class: "privacy rise", style: { "--i": 5 } }, "Your photos never leave this device. Nothing is uploaded."),
+        h("button", { class: "credits-link rise", style: { "--i": 6 }, onclick: () => this.showCredits() }, "Credits"),
         coarse ? null : h("p", { class: "hint rise", style: { "--i": 6 } }, "You can also drop a folder anywhere. iPhone HEIC photos work.")
       )
     );
@@ -42931,7 +42956,7 @@ class App {
       ...notes.map(rise),
       rise(h("div", { class: "list-wrap", style: { minHeight: 0, display: "flex", flexDirection: "column" } }, list)),
       skipped ? rise(h("p", { class: "eyebrow", style: { textTransform: "none", letterSpacing: "0.01em", color: "var(--ink-3)" }, text: skippedLine(st) })) : null,
-      this.sampleMode ? rise(h("button", { class: "btn quiet", style: { alignSelf: "flex-start", height: "36px" }, onclick: () => this.showCredits() }, "Photo credits")) : null
+      rise(h("button", { class: "btn quiet", style: { alignSelf: "flex-start", height: "36px" }, onclick: () => this.showCredits() }, this.sampleMode ? "Photo credits" : "Credits"))
     );
     this.setLayer("overview", h("section", { class: "overview", "aria-label": "Your story" }, side));
     this.say(`${title}. ${st.places} places, ${st.shown} photos.`);
@@ -43730,12 +43755,12 @@ class App {
     this.dialog("Shortcuts", h("table", {}, ...rows.map(([k, v]) => h("tr", {}, h("td", { html: k.split("  ").map((x) => `<kbd>${escape$1(x)}</kbd>`).join(" ") }), h("td", { text: v })))));
   }
   showCredits() {
-    this.dialog("Photo credits", h(
+    this.dialog("Credits", h(
       "div",
       { class: "credits" },
-      h("p", { style: { margin: "0 0 6px" }, text: "The sample trip uses freely licensed photos. Their dates and places were set for this sample." }),
+      !this.credits.length ? null : h("p", { style: { margin: "0 0 6px" }, text: "The sample trip uses freely licensed photos. Their dates and places were set for this sample." }),
       ...this.credits.map((c) => h("div", {}, h("b", { style: { color: "var(--ink)", fontWeight: "500" }, text: c.title }), ` · ${/^unknown$/i.test(c.author) ? "Unknown photographer" : c.author} · ${c.license} · `, h("a", { href: c.url, target: "_blank", rel: "noopener", style: { color: "var(--accent)", whiteSpace: "nowrap" }, text: "source" }))),
-      h("p", { style: { margin: "10px 0 0" }, text: "Earth imagery: Solar System Scope (CC BY 4.0), based on NASA. Places: GeoNames (CC BY 4.0). Borders: Natural Earth. HEIC decoding: libheif (LGPL-3.0)." })
+      h("p", { style: { margin: "10px 0 0" }, text: "Daytime Earth: NASA Blue Marble Next Generation, July 2004 (Reto Stöckli, NASA Earth Observatory). Night lights and clouds: Solar System Scope (CC BY 4.0), based on NASA. Places: GeoNames (CC BY 4.0). Borders: Natural Earth. HEIC decoding: libheif (LGPL-3.0)." })
     ));
   }
   dialog(title, body) {
