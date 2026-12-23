@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meridian</title>
+<meta name="claude:search" content="Meridian is a photo story player: choose a folder of photos and a 3D globe flies you from place to place in the order they were taken, showing the photos at each stop. Night-sky design with a photoreal Earth, a timeline and a play button. Similar to a travel map, trip replay or photo journey.">
+<meta name="theme-color" content="#07090D">
+<style>html,body{background:#07090D;margin:0}</style>
+</head>
+<body>
+<canvas id="globe" aria-label="Globe. Drag to turn it, scroll or pinch to zoom." role="img"></canvas>
+<div class="vignette"></div>
+<main id="app"></main>
+<div id="nogl" hidden style="position:fixed;inset:0;display:grid;place-items:center;color:#F2EDE4;font:16px system-ui;padding:24px;text-align:center">Meridian needs WebGL, which this browser has turned off.</div>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>
