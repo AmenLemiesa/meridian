@@ -453,7 +453,7 @@ export class Globe {
     if (this.lowPower || this.maxTexture < 2048) return;
     try {
       const m = (await (await fetch(`${base}/tiles.json`)).json()) as TileManifest;
-      this.tiles = new TileLayer(this.scene, this.earthMat.uniforms, this.renderer, base + '/', m, () => this.touch());
+      this.tiles = new TileLayer(this.scene, this.earthMat.uniforms, this.renderer, base + '/', m, () => this.touch(), Math.min(screen.width, screen.height) > 500 ? 16 : 9);
       this.touch();
     } catch { /* no tiles: the base globe stays */ }
   }
@@ -628,7 +628,8 @@ export class Globe {
     this.cloudShift += dt * 0.0000012;
     this.earthMat.uniforms.cloudShift.value = this.cloudShift;
     this.earthMat.uniforms.glint.value = Math.max(0, Math.min(1, (2.2 - this.view.dist) / 0.8));
-    this.earthMat.uniforms.closeUp.value = Math.max(0, Math.min(1, (2.1 - this.view.dist) / 0.6));
+    this.earthMat.uniforms.closeUp.value = Math.max(0, Math.min(1, (2.1 - this.view.dist) / 0.4));
+    this.camera.updateMatrixWorld(); // tile picking needs this frame's camera
     if (this.tiles) this.tiles.update(this.tileHits(), this.view.dist, now);
     this.pinMat.uniforms.time.value = now / 1000;
     if (this.borders) {

@@ -19,11 +19,12 @@ npm install
 npm run dev        # or: npx vite build, then serve dist/
 ```
 
-`npx vitest run` runs the unit tests. `scripts/` rebuilds the place data (`build-data.mjs`), the sample trip (`make_sample.py`) and optional sharp close-up Earth tiles (`make_tiles.py`).
+`npx vitest run` runs the unit tests. `scripts/` rebuilds the place data (`build-data.mjs`), the sample trip (`make_sample.py`) and the sharp close-up Earth tiles (`make_tiles.py`, from the 21600 × 10800 NASA map).
 
 ## Credits
 
-- Earth imagery: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0), based on NASA imagery.
+- Daytime Earth: [NASA Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), July 2004, with topography and bathymetry (Reto Stöckli, NASA Earth Observatory).
+- Night lights and clouds: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0), based on NASA imagery.
 - Place names: [GeoNames](https://www.geonames.org/) via all-the-cities (CC BY 4.0). Borders: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
 - HEIC decoding: [libheif](https://github.com/strukturag/libheif) via libheif-js (LGPL-3.0), shipped unmodified in `public/vendor/libheif`.
 - Time zones: @photostructure/tz-lookup. 3D: three.js. Fonts: Fraunces, Geist and Geist Mono (SIL Open Font License).

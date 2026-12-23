@@ -100,8 +100,8 @@ export class App {
     const today = Math.floor(Date.now() / 86400000) * 86400000;
     g.setSun(today + ((((12 - (tzLng - 25 + 55) / 15) % 24) + 24) % 24) * 3600e3);
     const texturesReady = new Promise<void>((res) => g.loadTextures(BASE + 'earth', res).catch(() => res()));
-    // Sharp close-up tiles (src/globe/tiles.ts) switch on once the page ships earth/tiles/tiles.json:
-    // void g.loadTiles(BASE + 'earth/tiles');
+    // Sharp close-up tiles (src/globe/tiles.ts); without earth/tiles/tiles.json the base globe stays.
+    void g.loadTiles(BASE + 'earth/tiles');
     g.loadBorders(BASE + 'data/borders.b64.txt');
     loadPlaces(BASE + 'data/places.b64.txt').catch((e) => console.warn('places', e));
     import('@photostructure/tz-lookup').then((m) => { const f = (m.default ?? m) as unknown as (a: number, b: number) => string; this.zoneAt = (a, b) => { try { return f(a, b); } catch { return undefined; } }; }).catch(() => {});
@@ -157,6 +157,7 @@ export class App {
         ),
         h('button', { class: 'btn quiet sample rise', style: { '--i': 4 }, onclick: () => this.playSample() }, h('span', { html: icons.play }), 'Or play the sample trip'),
         h('p', { class: 'privacy rise', style: { '--i': 5 } }, 'Your photos never leave this device. Nothing is uploaded.'),
+        h('button', { class: 'credits-link rise', style: { '--i': 6 }, onclick: () => this.showCredits() }, 'Credits'),
         coarse ? null : h('p', { class: 'hint rise', style: { '--i': 6 } }, 'You can also drop a folder anywhere. iPhone HEIC photos work.'),
       ),
     );
@@ -322,7 +323,7 @@ export class App {
       ...notes.map(rise),
       rise(h('div', { class: 'list-wrap', style: { minHeight: 0, display: 'flex', flexDirection: 'column' } }, list)),
       skipped ? rise(h('p', { class: 'eyebrow', style: { textTransform: 'none', letterSpacing: '0.01em', color: 'var(--ink-3)' }, text: skippedLine(st) })) : null,
-      this.sampleMode ? rise(h('button', { class: 'btn quiet', style: { alignSelf: 'flex-start', height: '36px' }, onclick: () => this.showCredits() }, 'Photo credits')) : null,
+      rise(h('button', { class: 'btn quiet', style: { alignSelf: 'flex-start', height: '36px' }, onclick: () => this.showCredits() }, this.sampleMode ? 'Photo credits' : 'Credits')),
     );
     this.setLayer('overview', h('section', { class: 'overview', 'aria-label': 'Your story' }, side));
     this.say(`${title}. ${st.places} places, ${st.shown} photos.`);
@@ -990,10 +991,10 @@ export class App {
   }
 
   showCredits() {
-    this.dialog('Photo credits', h('div', { class: 'credits' },
-      h('p', { style: { margin: '0 0 6px' }, text: 'The sample trip uses freely licensed photos. Their dates and places were set for this sample.' }),
+    this.dialog('Credits', h('div', { class: 'credits' },
+      !this.credits.length ? null : h('p', { style: { margin: '0 0 6px' }, text: 'The sample trip uses freely licensed photos. Their dates and places were set for this sample.' }),
       ...this.credits.map((c) => h('div', {}, h('b', { style: { color: 'var(--ink)', fontWeight: '500' }, text: c.title }), ` · ${/^unknown$/i.test(c.author) ? 'Unknown photographer' : c.author} · ${c.license} · `, h('a', { href: c.url, target: '_blank', rel: 'noopener', style: { color: 'var(--accent)', whiteSpace: 'nowrap' }, text: 'source' }))),
-      h('p', { style: { margin: '10px 0 0' }, text: 'Earth imagery: Solar System Scope (CC BY 4.0), based on NASA. Places: GeoNames (CC BY 4.0). Borders: Natural Earth. HEIC decoding: libheif (LGPL-3.0).' }),
+      h('p', { style: { margin: '10px 0 0' }, text: 'Daytime Earth: NASA Blue Marble Next Generation, July 2004 (Reto Stöckli, NASA Earth Observatory). Night lights and clouds: Solar System Scope (CC BY 4.0), based on NASA. Places: GeoNames (CC BY 4.0). Borders: Natural Earth. HEIC decoding: libheif (LGPL-3.0).' }),
     ));
   }
 

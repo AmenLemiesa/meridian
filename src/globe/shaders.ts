@@ -63,8 +63,14 @@ void main() {
   vec3 dayC = day;
   float lum = dot(dayC, vec3(0.2126, 0.7152, 0.0722));
   dayC = mix(vec3(lum), dayC, 0.74);                 // a touch less saturated than the raw map
-  dayC *= mix(vec3(0.62, 0.76, 0.86), vec3(1.0), smoothstep(0.04, 0.13, lum)); // deep navy-teal oceans
-  vec3 col = dayC * (0.16 + 0.96 * pow(lit, 0.45)) * (1.0 + relief * mix(1.6, 0.5, closeUp));
+  // NASA's map draws deep water nearly black and summer forest very dark. Judge water per pixel, so coastlines
+  // stay sharp, then lift the sea to navy and open up the land's shadows without washing out deserts and snow.
+  float water = smoothstep(0.0, 0.55, (day.b - max(day.r, day.g)) / (day.b + 0.002)) * (1.0 - smoothstep(0.3, 0.5, lum));
+  water = max(water, 1.0 - smoothstep(0.0004, 0.002, day.r)); // big lakes are near black with no red at all
+  vec3 sea = max(dayC * vec3(0.62, 0.76, 0.86), vec3(0.0015, 0.014, 0.075) + dayC * 0.5);
+  vec3 land = dayC * max(1.0, 2.7 / (1.0 + 1.7 * lum / 0.22));
+  dayC = mix(land, sea, water);
+  vec3 col = dayC * (0.16 + 0.96 * pow(lit, 0.45)) * (1.0 + relief * 1.6 * (1.0 - closeUp));
 
   // Ocean glint (roughness is low on water).
   float ocean = 1.0 - smoothstep(0.25, 0.55, m.g);
@@ -77,7 +83,7 @@ void main() {
   float cloud = texture2D(maskMap, vUv + vec2(cloudShift, 0.0)).b;
   cloud = smoothstep(0.18, 0.9, cloud);
   cloud *= 1.0 - smoothstep(0.78, 0.95, abs(vUv.y - 0.5) * 2.0) * 0.6; // the polar caps are already white
-  cloud *= mix(1.0, 0.45, closeUp);
+  cloud *= 1.0 - closeUp; // the cloud and relief maps are too coarse for close-ups
   col = mix(col, vec3(0.95, 0.96, 1.0) * (0.12 + 1.0 * pow(lit, 0.8)), cloud * 0.55 * dayAmt);
 
   // City lights on the night side, warmed and softened by cloud cover.

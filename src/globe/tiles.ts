@@ -16,16 +16,17 @@ interface Tile {
   key: string; i: number; j: number;
   mesh?: THREE.Mesh; mat?: THREE.ShaderMaterial;
   day?: THREE.Texture; night?: THREE.Texture;
-  state: 'loading' | 'ready' | 'failed';
-  fadeStart: number; used: number;
+  state: 'queued' | 'loading' | 'ready' | 'failed';
+  fadeStart: number; used: number; tries: number; failedAt: number;
 }
 
-const MAX_TILES = 16;
+const STALE_MS = 4000;   // a queued tile nobody has wanted for this long is dropped
+const RETRY_MS = 5000;
+const MAX_TRIES = 5;
 const FADE_MS = 450;
 
 export class TileLayer {
   private tiles = new Map<string, Tile>();
-  private queue: string[] = [];
   private inflight = 0;
   private group = new THREE.Group();
   private blank = new THREE.Texture();
@@ -37,6 +38,7 @@ export class TileLayer {
     private base: string,
     private m: TileManifest,
     private onChange: () => void,
+    private maxTiles = 16,
   ) {
     this.group.renderOrder = 1;
     scene.add(this.group);
@@ -44,7 +46,7 @@ export class TileLayer {
 
   /** True while a tile is fading in, so the globe keeps drawing frames. */
   fading(now: number) {
-    for (const t of this.tiles.values()) if (t.state === 'ready' && now - t.fadeStart < FADE_MS) return true;
+    for (const t of this.tiles.values()) if (t.state === 'ready' && (now - t.fadeStart < FADE_MS || (t.mat!.uniforms.tileInfo.value as THREE.Vector4).z < 1)) return true;
     return false;
   }
 
@@ -57,8 +59,9 @@ export class TileLayer {
         const k = this.keyFor(h.lat, h.lng);
         want.set(k, Math.max(want.get(k) ?? 0, h.w));
       }
-      [...want.entries()].sort((a, b) => b[1] - a[1]).slice(0, MAX_TILES - 4).forEach(([k]) => this.request(k, now));
+      [...want.entries()].sort((a, b) => b[1] - a[1]).slice(0, Math.floor(this.maxTiles * 0.75)).forEach(([k]) => this.request(k, now));
     }
+    for (const t of [...this.tiles.values()]) if (t.state === 'queued' && now - t.used > STALE_MS) this.drop(t);
     for (const t of this.tiles.values()) {
       if (t.state !== 'ready' || !t.mat) continue;
       const a = Math.min(1, (now - t.fadeStart) / FADE_MS);
@@ -84,18 +87,21 @@ export class TileLayer {
 
   private request(key: string, now: number) {
     const t = this.tiles.get(key);
-    if (t) { t.used = now; return; }
+    if (t) {
+      t.used = now;
+      if (t.state === 'failed' && t.tries < MAX_TRIES && now - t.failedAt >= RETRY_MS) { t.state = 'queued'; this.pump(); }
+      return;
+    }
     const [j, i] = key.split('-').map(Number);
-    this.tiles.set(key, { key, i, j, state: 'loading', fadeStart: 0, used: now });
-    this.queue.push(key);
+    this.tiles.set(key, { key, i, j, state: 'queued', fadeStart: 0, used: now, tries: 0, failedAt: 0 });
     this.evict();
     this.pump();
   }
 
   private evict() {
-    if (this.tiles.size <= MAX_TILES) return;
-    const old = [...this.tiles.values()].filter((t) => t.state !== 'loading').sort((a, b) => a.used - b.used);
-    while (this.tiles.size > MAX_TILES && old.length) this.drop(old.shift()!);
+    if (this.tiles.size <= this.maxTiles) return;
+    const old = [...this.tiles.values()].filter((t) => t.state === 'ready' || t.state === 'failed').sort((a, b) => a.used - b.used);
+    while (this.tiles.size > this.maxTiles && old.length) this.drop(old.shift()!);
   }
 
   private drop(t: Tile) {
@@ -108,12 +114,14 @@ export class TileLayer {
   }
 
   private pump() {
-    while (this.inflight < 2 && this.queue.length) {
-      const key = this.queue.shift()!;
-      const t = this.tiles.get(key);
-      if (!t) continue;
+    while (this.inflight < 2) {
+      // The most recently wanted tile goes first, so the view in front never waits behind an old one.
+      let t: Tile | undefined;
+      for (const q of this.tiles.values()) if (q.state === 'queued' && (!t || q.used > t.used)) t = q;
+      if (!t) return;
+      t.state = 'loading';
       this.inflight++;
-      this.load(t).finally(() => { this.inflight--; this.pump(); });
+      this.load(t).finally(() => { this.inflight--; this.evict(); this.pump(); });
     }
   }
 
@@ -134,11 +142,16 @@ export class TileLayer {
       this.onChange();
     } catch {
       t.state = 'failed';
+      t.tries++;
+      t.failedAt = performance.now();
+      if (t.tries < MAX_TRIES) setTimeout(() => { if (this.tiles.get(t.key) === t) this.onChange(); }, RETRY_MS + 50);
     }
   }
 
   private async texture(u: string) {
-    const blob = await (await fetch(u)).blob();
+    const res = await fetch(u);
+    if (!res.ok) throw new Error(`${res.status} ${u}`);
+    const blob = await res.blob();
     const bmp = await createImageBitmap(blob, { imageOrientation: 'flipY' });
     const tex = new THREE.Texture(bmp as unknown as HTMLImageElement);
     tex.flipY = false;
